@@ -1,89 +1,91 @@
-# Game Pending
+<p align="center">
+  <a href="https://www.livive.net/">
+    <img src="docs/assets/livive-banner.png" alt="Livive — interactive portfolio of games, AI/ML, vision, language, and dev tools" width="100%">
+  </a>
+</p>
 
-**An arcade arena platformer with stackable power-ups, customizable visual themes, and instant sandbox build-crafting—running natively in your browser with zero dependencies.**
+# game-pending
 
-### 👉 [**▶ Play Game Pending in Your Browser (`gp.livive.net`)**](https://gp.livive.net/)
+A zero-build, dependency-free HTML5 Canvas side-scroller. Procedural multi-area
+arenas, ladders, wrap portals, three weapons, six tiered power-ups, and a deep
+Customize menu — all in vanilla JavaScript ES modules.
 
-[![Play Game Pending in Your Browser](https://gp.livive.net/demos/latest/03-game-start.png)](https://gp.livive.net/)
+[![Pages](https://github.com/jpeckenpaugh/game-pending/actions/workflows/deploy.yml/badge.svg)](https://gp.livive.net/)
 
-[**▶ Play Live Now**](https://gp.livive.net/) · [**🎬 Watch 30s Gameplay Reel**](https://gp.livive.net/demos/latest/demo.webm) · [**🖼️ Visual Theme Gallery**](https://gp.livive.net/demos/gallery.html) · [**📺 Featured on Livive.net**](https://beta.livive.net/#project=game-pending)
+**▶ [Play in the browser](https://gp.livive.net/)** — jump, shoot, and spend
+power-ups across procedurally generated arenas.
 
----
+<p align="center">
+  <a href="https://gp.livive.net/">
+    <img src="docs/assets/gameplay.png" alt="Game Pending gameplay: a customized robot character with shield and drone power-ups in a colorful multi-area arena" width="100%">
+  </a>
+</p>
+<p align="center"><sub><a href="https://gp.livive.net/demos/latest/demo.webm">30-second gameplay demo</a> · <a href="https://gp.livive.net/">Play live</a> · <a href="https://www.livive.net/p/game-pending/">Livive project page</a></sub></p>
 
-## How to Play
+## What it is
 
-### 1. The Objective
-- **Clear the Wave:** Defeat every enemy in the multi-tiered arena to complete the level, earn **+4 Ammo**, and draft **1 of 3 Power-Ups** before the next wave spawns.
-- **Watch Your Ammo:** Every weapon attack costs **1 Ammo**. Conserve shots by collecting green ammo drops or **stomping enemies from above**.
-- **Survive:** Taking an unshielded hit—or hitting **0 Ammo** with no active projectiles or drops left—ends the run (`OUT OF AMMO`). Use upper platforms, underground cave routes, and left/right **wrap-around teleport portals** to outmaneuver enemy swarms.
+- **Zero build, zero dependencies.** Plain ES modules and Canvas drawing
+  primitives; serve the `html/` directory and play.
+- **Procedural arenas.** Expanding worlds with upper platforms, underground
+  caves, ladders, and left/right wrap portals with zoomed teleport transitions.
+- **Combat sandbox.** Gun, Club, and Wand weapons; five opponent behaviors;
+  Boots, Shield, and Drone powers with ten tiers plus Specs and Radar.
+- **Deep Customize.** Templates, five color themes, player and opponent parts,
+  starting loadout, target FPS, and seeded or random world generation.
+- **Tested and published.** A pinned headless Playwright smoke test gates every
+  Pages deploy; an optional showcase run records video and a screenshot gallery.
 
-### 2. Controls
+## Quick start
 
-| Key / Input | Action |
-| :--- | :--- |
-| **`A` / `D`** or **Left / Right** | Move across platforms, underground caves, and wrap portals |
-| **`X`** | **Jump** — with **Boots Lv. 6+**, hold **`X`** after jump apex to **Rocket Glide** |
-| **`W` / `S`** or **Up / Down** | Aim shots vertically, climb ladders up/down, or duck |
-| **`Space`** or **Left Click** | Attack with your equipped weapon (`Gun`, `Club`, or `Wand`) |
-| **`Z`** | **Dash** burst (unlocked via the **Haste** power-up) |
-| **`G`** | **Sandbox Power-Up Grant** *(see below)* |
-| **`H`** or **`?`** | Open the in-game **How to Play** screen |
-| **`Enter`** / **`R`** | Pause game (`Enter`) or Quick Restart (`R`) |
-
-### 3. Unlimited Power-Ups: The `G` Key (Sandbox Mode)
-Want to test wild endgame builds immediately without grinding waves?
-1. Press **`G`** anytime during gameplay to open the **3-Choice Power-Up Picker** on demand.
-2. Keep pressing **`G`** while the picker is open to **auto-grant a power-up and immediately reroll** the three cards.
-3. Press **`Enter`** (or `1` / `2` / `3`) to lock in your final card and jump back into the action with a fully stacked loadout.
-
-### 4. Power-Ups & Tier Evolutions
-- **Boots (Lv. 1–10):** Lv. 1–5 grant mid-air multi-jumps. Lv. 6–10 unlock **Rocket Glide** charges (hold `X` after reaching jump apex).
-- **Shield (Lv. 1–10):** Lv. 1–5 block incoming hits. Lv. 6–10 add **Kinetic Discharges** that suspend, flash, and spin attackers on contact.
-- **Drone (Lv. 1–10):** Autonomous companion that fires homing strikes (Lv. 1–5) and rapid multi-missile salvos (Lv. 6–10).
-- **Specs:** Enables automatic target lock when firing without holding a directional aim key.
-- **Radar:** Displays a live directional indicator pointing to the nearest enemy.
-- **Haste:** Increases movement speed and grants rechargeable **`Z` Dash** charges.
-
-### 5. Customize Everything
-Open **Customize** from the Title or Pause screen to remix the game on the fly:
-- **Color Themes:** `Classic` (crisp black-and-white vector line art), `Arcade`, `Natural`, `Sunset`, and `Pastel`.
-- **Character Templates:** `Classic`, `Robot`, `Emoji (Color)`, `Aquatic`, `Farm`, or mix-and-match custom heads and reactive faces.
-- **Loadout & World:** Choose your weapon (`Gun`, `Club`, `Wand`), starting power-up levels, enemy AI behavior, and seeded vs. randomized worlds.
-
----
-
-## For Developers: Clone, Fork & Run Locally
-
-**Game Pending** is built with vanilla JavaScript ES modules and the HTML5 Canvas 2D API—no bundler, no npm install, and no build step required to play or hack on the game.
-
-### Quickstart (3 Commands)
+Serve the game from the repository root:
 
 ```sh
-git clone https://github.com/jpeckenpaugh/game-pending.git
-cd game-pending
 python3 -m http.server 8000 -d html
 ```
 
-Then open **`http://localhost:8000/`** in your browser.
+Then open <http://localhost:8000/>. ES modules require HTTP, not `file://`.
 
-### Repository Layout
-
-```text
-game-pending/
-├── html/               # Playable browser game (served directly by GitHub Pages)
-│   ├── index.html      # Canvas shell & module entrypoint
-│   ├── src/            # Modular ES6 game loop, rendering, physics, AI, and menus
-│   └── demos/          # Published 720p gameplay showcase video & theme gallery
-├── test-runner/        # Dockerized Playwright smoke test & 30s 720p showcase recorder
-└── docs/               # Architecture notes, test-runner spec, and design history
-```
-
-### Automated Smoke Test & 720p Showcase Recorder
-To run the headless Chromium smoke test (or regenerate the 30-second `1280x720` gameplay video and 7-image gallery via Docker):
+Run the headless browser smoke test (builds the pinned Playwright/Chromium
+container):
 
 ```sh
-./test-runner/run.sh              # Fast 8-second headless smoke test
-./test-runner/run.sh --showcase   # Record 30s 720p WebM demo + 7 gallery stills
+./test-runner/run.sh
 ```
 
-See [docs/test-runner.md](docs/test-runner.md) and [AGENTS.md](AGENTS.md) for detailed architecture and contributor guidelines.
+Record the 30-second demo and seven-image gallery instead:
+
+```sh
+./test-runner/run.sh --showcase
+```
+
+## Documentation
+
+| Doc | Contents |
+| --- | --- |
+| [Living backlog](docs/backlog.md) | feature candidates, priorities, and product notes |
+| [CEO backlog review](docs/backlog-ceo-review.md) | pivot memo and revised product direction |
+| [Design brief 001](docs/design/design-brief-001.md) | themes, terrain, enemies, and power-up ideas |
+| [Design brief 002](docs/design/design-brief-002.md) | fringe concepts and experimental mechanics |
+| [Sprint-002 spec](docs/architecture/sprint-002-spec.md) | implementation spec for approved features |
+| [Tech evaluation](docs/architecture/tech-eval-001.md) | dependency, rendering, and tooling decisions |
+| [Designer instructions](docs/DESIGNER_INSTRUCTIONS.md) | design-agent brief and constraints |
+
+## Project layout
+
+```
+html/           page shell, ES modules, and published demo gallery
+html/src/       terrain, player, enemies, weapons, powers, HUD, and menus
+test-runner/    pinned Playwright/Chromium smoke and showcase runner
+docker/         nginx and dev-container configuration
+docs/           design briefs, specs, and product backlog
+prompts/        agent briefs used to build the game
+todo/           pending design and implementation notes
+```
+
+## License
+
+No license has been declared for this repository yet.
+
+-----
+
+[![Mapped by AI-Atlas](https://getaiatlas.com/api/badge/jpeckenpaugh/game-pending)](https://getaiatlas.com/projects/jpeckenpaugh/game-pending)
