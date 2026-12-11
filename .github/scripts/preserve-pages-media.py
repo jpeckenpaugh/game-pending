@@ -36,8 +36,8 @@ def preserve_asset(name: str, expected_type: str) -> None:
                     output.write(chunk)
         print(f"Preserved {name}")
     except HTTPError as error:
-        if error.code == 404:
-            print(f"No previously published {name}; skipping")
+        if error.code in (403, 404):
+            print(f"No previously published {name} (HTTP {error.code}); skipping")
             return
         raise
 
