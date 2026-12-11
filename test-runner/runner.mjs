@@ -5,7 +5,7 @@ import { spawnSync } from 'node:child_process';
 import { chromium } from 'playwright';
 
 const root = process.env.GAME_ROOT || '/game';
-const output = '/artifacts';
+const output = process.env.ARTIFACTS_DIR || '/artifacts';
 const port = 4173;
 const targetVideoDurationMs = 30_000;
 const showcaseMode = process.env.GAME_PENDING_SHOWCASE === '1';
@@ -33,7 +33,10 @@ try {
     } catch { res.writeHead(404); res.end('Not found'); }
   });
   await new Promise((resolve) => server.listen(port, '0.0.0.0', resolve));
-  browser = await chromium.launch({ headless: true });
+  browser = await chromium.launch({
+    headless: true,
+    ...(process.env.CHROMIUM_EXECUTABLE ? { executablePath: process.env.CHROMIUM_EXECUTABLE } : {}),
+  });
   result.browser = { playwright: '1.55.0', chromium: browser.version(), viewport: { width: 1280, height: 720 } };
   context = await browser.newContext({
     viewport: result.browser.viewport,
@@ -208,6 +211,40 @@ try {
     result.video = { targetDurationSeconds: targetVideoDurationMs / 1000 };
   } else {
     result.showcase = { recorded: false, galleryCaptured: false };
+  }
+  if (!showcaseMode) {
+    // Fresh load: exercise the exact path INDEX uses from the title screen.
+    await page.goto(`http://127.0.0.1:${port}/?test=1`, { waitUntil: 'networkidle' });
+    await page.waitForFunction(() => window.__GAME_TEST__?.().state === 'title');
+    const started = await page.evaluate(() => {
+      window.__INDEX_EVENTS__ = [];
+      window.addEventListener('gamePending:event', event => window.__INDEX_EVENTS__.push(event.detail));
+      const api = window.gamePending;
+      if (!api) return { missing: true };
+      api.control.startDemo();
+      return { version: api.version, state: api.control.getState() };
+    });
+    assert(!started.missing, 'window.gamePending is missing');
+    assert(started.version === 1, 'gamePending API version mismatch');
+    assert(started.state.demo === true && started.state.state === 'playing', `startDemo from title failed: ${JSON.stringify(started.state)}`);
+    await page.waitForTimeout(700);
+    const running = await page.evaluate(() => window.gamePending.control.getState());
+    assert(running.demo === true && running.state === 'playing', `demo did not stay in control: ${JSON.stringify(running)}`);
+    await page.keyboard.press('ArrowLeft');
+    await page.waitForTimeout(120);
+    const stopped = await page.evaluate(() => {
+      const afterKey = window.gamePending.control.getState();
+      window.gamePending.control.startDemo();
+      const restarted = window.gamePending.control.getState();
+      const stoppedDirectly = window.gamePending.control.stopDemo();
+      return { afterKey, restarted, stoppedDirectly, events: window.__INDEX_EVENTS__ };
+    });
+    assert(stopped.afterKey.demo === false, 'user input did not stop the demo');
+    assert(stopped.restarted.demo === true, 'startDemo did not re-enable the demo');
+    assert(stopped.stoppedDirectly === true, 'stopDemo did not report stopping');
+    assert(stopped.events.some(detail => detail.v === 1 && detail.type === 'state' && detail.demo === true), 'demo state event missing');
+    result.indexApi = { version: 1, events: stopped.events.length, stoppedBy: 'keyboard' };
+    record('INDEX control API start/stop and events');
   }
   assert(errors.length === 0, `Browser errors: ${errors.join('; ')}`);
   result.status = 'passed';

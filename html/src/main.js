@@ -4,6 +4,7 @@ import { camera, canvas, ctx, customization, drops, enemies, game, player, power
 import { draw } from "./render.js";
 import { resizeCanvas, groundAt, worldContentBounds } from "./terrain.js";
 import { setupInput } from "./input.js";
+import "./publicApi.js";
 import { startLevel, showGameOver, showLevelComplete, startLevelClearCollection } from "./level.js";
 import { updateBootsGlideRecharge, updateShieldRecharge, updateHasteRecharge, absorbOrTakeHit } from "./powerups.js";
 import { updateDrone } from "./drone.js";
