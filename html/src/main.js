@@ -380,7 +380,12 @@ window.addEventListener("keydown", initOnGesture);
 window.addEventListener("mousedown", initOnGesture);
 window.addEventListener("touchstart", initOnGesture);
 
-window.addEventListener("resize", () => resizeCanvas(canvas, ctx));
+function syncViewport() {
+  resizeCanvas(canvas, ctx);
+}
+window.addEventListener("resize", syncViewport);
+window.addEventListener("orientationchange", syncViewport);
+window.visualViewport?.addEventListener("resize", syncViewport);
 enableCompanionTouchPassthrough();
 setupInput(canvas);
 resizeCanvas(canvas, ctx);

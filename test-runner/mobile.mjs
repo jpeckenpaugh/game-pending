@@ -82,6 +82,15 @@ try {
   for (const id of ['left', 'right', 'jump', 'shoot', 'duck', 'dash', 'pause']) {
     assert(started.gamepad.buttons.includes(id), `Gamepad is missing the ${id} button`);
   }
+  const canvasBox = await page.evaluate(() => {
+    const rect = document.querySelector('canvas').getBoundingClientRect();
+    return { height: rect.height, bottom: rect.bottom, innerHeight: window.innerHeight };
+  });
+  assert(Math.abs(canvasBox.height - canvasBox.innerHeight) <= 1, `Canvas does not match the visible viewport: ${JSON.stringify(canvasBox)}`);
+  for (const control of started.gamepad.layout) {
+    assert(control.y + control.r <= canvasBox.innerHeight, `${control.id} button falls below the viewport (${control.y + control.r} > ${canvasBox.innerHeight})`);
+    assert(control.x - control.r >= 0 && control.x + control.r <= result.viewport.width, `${control.id} button falls outside the viewport horizontally`);
+  }
   assert(started.uncustomized === true, 'Fresh run was unexpectedly treated as customized');
   assert(started.template && started.colorTheme && started.weaponType, 'Randomized run did not expose a template/theme/weapon');
   const loadout = started.startingPowerUps;

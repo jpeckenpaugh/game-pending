@@ -26,11 +26,26 @@ export function gamepadShootHeld() {
   return false;
 }
 
+let safeAreaProbe = null;
+
+function safeAreaBottom() {
+  if (!safeAreaProbe) {
+    safeAreaProbe = document.createElement("div");
+    safeAreaProbe.setAttribute("aria-hidden", "true");
+    safeAreaProbe.style.cssText = "position:fixed;left:0;bottom:0;width:0;height:0;padding-bottom:env(safe-area-inset-bottom);visibility:hidden;pointer-events:none;";
+    document.body.appendChild(safeAreaProbe);
+  }
+  return parseFloat(getComputedStyle(safeAreaProbe).paddingBottom) || 0;
+}
+
 export function gamepadLayout() {
-  const width = window.innerWidth;
-  const height = window.innerHeight;
+  const width = Math.min(window.innerWidth, window.visualViewport?.width || window.innerWidth);
+  // Some mobile browsers report a layout height taller than the visible area
+  // while browser chrome is showing; never anchor below the visual viewport.
+  const height = Math.min(window.innerHeight, window.visualViewport?.height || window.innerHeight);
   const unit = Math.max(24, Math.min(42, Math.min(width, height) * 0.075));
-  const margin = Math.max(12, unit * 0.45);
+  // Keep controls clear of the home/gesture bar and rounded display corners.
+  const margin = Math.max(12, unit * 0.45) + Math.min(48, safeAreaBottom()) + 6;
   const leftX = margin + unit;
   const rightX = leftX + unit * 2.2;
   const baseY = height - margin - unit;

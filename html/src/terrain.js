@@ -4,8 +4,18 @@ import { camera, customization, enemies, game, player, world } from "./state.js"
 
 export function resizeCanvas(canvas, ctx) {
   const ratio = Math.max(1, window.devicePixelRatio || 1);
-  canvas.width = Math.floor(window.innerWidth * ratio);
-  canvas.height = Math.floor(window.innerHeight * ratio);
+  const width = Math.round(window.innerWidth);
+  const height = Math.round(window.innerHeight);
+  if (canvas.width === Math.floor(width * ratio)
+    && canvas.height === Math.floor(height * ratio)
+    && canvas.style.height) return;
+  canvas.width = Math.floor(width * ratio);
+  canvas.height = Math.floor(height * ratio);
+  // Match the CSS box to the JS viewport. On mobile, `100vh` can be taller
+  // than the visible viewport when browser chrome is showing, which stretches
+  // the canvas and clips bottom-anchored controls.
+  canvas.style.width = `${width}px`;
+  canvas.style.height = `${height}px`;
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
   const previousBaseGroundY = world.baseGroundY || Math.max(260, window.innerHeight - 86);
   world.height = Math.max(980, window.innerHeight * 3);
