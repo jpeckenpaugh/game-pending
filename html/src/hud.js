@@ -3,6 +3,7 @@
 import { ctx, game, player, powerUps, world } from "./state.js";
 import { bootsGlideMax, droneExtraMissileMax, primaryPowerLevel, shieldKineticMax } from "./powerups.js";
 import { drawPowerIcon } from "./powerIcons.js";
+import { gamepadEnabled, gamepadVisible } from "./gamepad.js";
 
 export function drawUi() {
   ctx.setTransform(window.devicePixelRatio || 1, 0, 0, window.devicePixelRatio || 1, 0, 0);
@@ -16,14 +17,8 @@ export function drawUi() {
   if (game.messageTimer > 0) {
     ctx.font = "18px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
     ctx.textAlign = "center";
-    ctx.fillText(game.message, window.innerWidth / 2, 72);
+    ctx.fillText(game.message, window.innerWidth / 2, gamepadVisible() ? 196 : 72);
     ctx.textAlign = "left";
-  }
-
-  if (window.matchMedia("(pointer: coarse)").matches) {
-    ctx.font = "13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
-    const hintY = activePowerSlots().length > 0 ? window.innerHeight - 92 : window.innerHeight - 18;
-    ctx.fillText("Left: move  |  upper right: jump  |  lower middle: duck  |  lower right: shoot", 18, hintY);
   }
 }
 
@@ -38,13 +33,15 @@ function drawHeaderHud() {
   ctx.lineWidth = 2;
   ctx.strokeRect(margin, 10, width, height);
   ctx.fillStyle = "#000";
-  ctx.font = "16px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+  const compact = window.innerWidth < 420;
+  ctx.font = `${compact ? 13 : 16}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
   ctx.textAlign = "left";
   ctx.fillText(`Level ${game.level}`, margin + 12, 33);
   ctx.textAlign = "center";
   ctx.fillText(`Ammo ${player.ammo}`, window.innerWidth / 2, 33);
   ctx.textAlign = "right";
-  ctx.fillText(`Enemies ${game.enemiesRemaining}`, margin + width - 12, 33);
+  const rightPad = gamepadEnabled() ? (compact ? 38 : 44) : 12;
+  ctx.fillText(`Enemies ${game.enemiesRemaining}`, margin + width - rightPad, 33);
   ctx.textAlign = "left";
   ctx.restore();
 }
@@ -52,12 +49,15 @@ function drawHeaderHud() {
 function drawPowerHud() {
   const slots = activePowerSlots();
   if (slots.length === 0) return;
-  const slotWidth = 62;
   const slotHeight = slots.some((slot) => slot.charges?.length > 1) ? 66 : 54;
-  const gap = 12;
+  const gap = window.innerWidth < 520 && slots.length > 4 ? 6 : 12;
+  const available = window.innerWidth - 24;
+  const slotWidth = Math.min(62, (available - (slots.length - 1) * gap) / slots.length);
   const totalWidth = slots.length * slotWidth + (slots.length - 1) * gap;
   const x = (window.innerWidth - totalWidth) / 2;
-  const y = window.innerHeight - slotHeight - 14;
+  // Touch controls own the bottom corners, so the power strip moves below the
+  // progress bar on mobile to keep both readable and tappable.
+  const y = gamepadVisible() ? 108 : window.innerHeight - slotHeight - 14;
   const framePadding = 8;
 
   ctx.save();
@@ -130,11 +130,12 @@ function smoothChargeRatio(level, charges, recharge, rechargeTime) {
 }
 
 function drawPowerHudSlot(slot, x, y, width, height) {
-  drawPowerIcon(slot.type, x + width / 2, y + 22, 0.72);
+  const scale = width / 62;
+  drawPowerIcon(slot.type, x + width / 2, y + 22 * scale + 6 * (1 - scale), 0.72 * scale);
   if (slot.level) {
-    ctx.font = "12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+    ctx.font = `${Math.max(9, Math.round(12 * scale))}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
     ctx.textAlign = "left";
-    ctx.fillText(`+${slot.level}`, x + width - 18, y + 16);
+    ctx.fillText(`+${slot.level}`, x + width - 18 * scale, y + 16);
   }
   const charges = slot.charges || (slot.charge != null ? [slot.charge] : []);
   for (let i = 0; i < charges.length; i += 1) {

@@ -8,6 +8,7 @@ import { drawWeapon } from "./weapons.js";
 import { drawUi } from "./hud.js";
 import { drawScreenOverlay } from "./menus.js";
 import { drawEnemy } from "./enemyArt.js";
+import { drawGamepad } from "./gamepad.js";
 
 function line(x1, y1, x2, y2) {
   ctx.beginPath();
@@ -605,6 +606,7 @@ export function draw() {
 
   drawPlayerCharacter();
   if (game.state !== states.TITLE && game.state !== states.CUSTOMIZE) drawUi();
+  drawGamepad();
   drawCollectionNotice();
   drawScreenOverlay();
 }

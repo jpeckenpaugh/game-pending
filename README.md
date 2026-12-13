@@ -30,8 +30,12 @@ power-ups across procedurally generated arenas.
   caves, ladders, and left/right wrap portals with zoomed teleport transitions.
 - **Combat sandbox.** Gun, Club, and Wand weapons; five opponent behaviors;
   Boots, Shield, and Drone powers with ten tiers plus Specs and Radar.
+- **Playable on touch.** A virtual gamepad (move, jump/glide, shoot, duck,
+  dash, pause) appears on phones and tablets—no keyboard required.
 - **Deep Customize.** Templates, five color themes, player and opponent parts,
-  starting loadout, target FPS, and seeded or random world generation.
+  starting loadout, target FPS, and seeded or random world generation. Until
+  you save a loadout, each new run rolls a random theme, weapon, drone, and
+  starting bonus package.
 - **Tested and published.** A pinned headless Playwright smoke test gates every
   Pages deploy; an optional showcase run records video and a screenshot gallery.
 
@@ -50,6 +54,12 @@ container):
 
 ```sh
 ./test-runner/run.sh
+```
+
+Run the mobile touch smoke test against a phone-sized emulated viewport:
+
+```sh
+cd test-runner && npm ci && npm run test:mobile
 ```
 
 Record the 30-second demo and seven-image gallery instead:

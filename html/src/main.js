@@ -1,6 +1,6 @@
 // Owns the main loop and high-level update order. Most domain behavior lives in
 // focused modules; this file coordinates camera, phase flow, and system updates.
-import { camera, canvas, ctx, customization, drops, enemies, game, player, powerUps, projectiles, states, updatePlayerFaceMood, world } from "./state.js";
+import { camera, canvas, ctx, customization, drops, enemies, game, player, powerUps, projectiles, states, touches, updatePlayerFaceMood, world } from "./state.js";
 import { draw } from "./render.js";
 import { resizeCanvas, groundAt, worldContentBounds } from "./terrain.js";
 import { setupInput } from "./input.js";
@@ -9,10 +9,12 @@ import { startLevel, showGameOver, showLevelComplete, startLevelClearCollection 
 import { updateBootsGlideRecharge, updateShieldRecharge, updateHasteRecharge, absorbOrTakeHit } from "./powerups.js";
 import { updateDrone } from "./drone.js";
 import { updateEnemyPositions, defeatEnemy } from "./enemies.js";
-import { updateProjectiles } from "./projectiles.js";
+import { shoot, updateProjectiles } from "./projectiles.js";
 import { applyPlayerMovement, canStomp, jumpImpulse, playerDistanceTo } from "./player.js";
 import { addBurst, updateParticles } from "./effects.js";
 import { initAudio } from "./audio.js";
+import { gamepadEnabled, gamepadLayout, gamepadShootHeld, gamepadVisible } from "./gamepad.js";
+import { enableCompanionTouchPassthrough } from "./companion.js";
 
 if (new URLSearchParams(window.location.search).has("test")) {
   let seed = 0x5eed1234;
@@ -50,6 +52,14 @@ if (new URLSearchParams(window.location.search).has("test")) {
     lastPowerUp: game.lastPowerUp,
     enemies: enemies.filter((enemy) => enemy.alive).length,
     customizeField: customization.selectedField,
+    uncustomized: customization.uncustomized,
+    gamepad: {
+      enabled: gamepadEnabled(),
+      visible: gamepadVisible(),
+      buttons: gamepadLayout().map((button) => button.id),
+      layout: gamepadLayout().map(({ id, x, y, r }) => ({ id, x, y, r })),
+      active: [...touches.values()].filter((zone) => zone !== "none"),
+    },
     teleportPhase: game.teleportPhase,
     worldWidth: world.width,
     projectiles: projectiles.map(({ weaponType, vx, vy }) => ({ weaponType, vx, vy })),
@@ -83,6 +93,7 @@ function update(dt) {
 
   player.shootCooldown = Math.max(0, player.shootCooldown - dt);
   player.invulnerableFor = Math.max(0, player.invulnerableFor - dt);
+  if (gamepadShootHeld()) shoot();
   updateShieldRecharge(dt);
   updateBootsGlideRecharge(dt);
   updateHasteRecharge(dt);
@@ -336,6 +347,8 @@ function tuneAutoFps(elapsed, frameInterval, workMs) {
 }
 
 function loop(now) {
+  const activeRun = game.state === states.PLAYING || game.state === states.LEVEL_COLLECTING;
+  document.body.classList.toggle("game-active", activeRun);
   const targetFps = selectedTargetFps();
   const frameInterval = 1000 / targetFps;
   const elapsed = now - game.lastTime;
@@ -368,6 +381,7 @@ window.addEventListener("mousedown", initOnGesture);
 window.addEventListener("touchstart", initOnGesture);
 
 window.addEventListener("resize", () => resizeCanvas(canvas, ctx));
+enableCompanionTouchPassthrough();
 setupInput(canvas);
 resizeCanvas(canvas, ctx);
 startLevel(1);

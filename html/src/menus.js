@@ -173,6 +173,7 @@ function drawHowToPlayScreen() {
   const lineGap = compact ? 19 : 23;
   let y = startY;
 
+  const touch = window.matchMedia?.("(pointer: coarse)")?.matches || (navigator.maxTouchPoints || 0) > 0;
   const sections = [
     {
       heading: "1. THE OBJECTIVE",
@@ -184,7 +185,13 @@ function drawHowToPlayScreen() {
     },
     {
       heading: "2. CONTROLS",
-      lines: [
+      lines: touch ? [
+        "• Left pad: move   • Jump: big right button",
+        "• Hold jump at the apex for Rocket Glide",
+        "• Duck: down chevron   • Fire: dot button",
+        "• Hold fire to auto-fire   • Dash: >> button",
+        "• Pause: II button (top-right)   • Menus: tap options",
+      ] : [
         "• A / D or Left / Right : Move across platforms, underground caves & edge wrap-portals",
         "• X : Jump (with Boots Lv. 6+, hold X after jump apex to Rocket Glide across the arena)",
         "• W / S or Up / Down : Aim weapon vertically, climb ladders, or duck",

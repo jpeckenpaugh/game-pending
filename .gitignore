@@ -1,3 +1,4 @@
 .DS_Store
 auth.json
 test-artifacts/
+test-runner/node_modules/

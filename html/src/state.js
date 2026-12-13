@@ -52,6 +52,9 @@ export const player = {
 export const camera = { x: 0, y: 0, zoom: 1 };
 export const keys = new Set();
 export const touches = new Map();
+export const gamepad = {
+  enabled: false,
+};
 export const projectiles = [];
 export const enemies = [];
 export const drops = [];
@@ -117,6 +120,7 @@ export const customization = {
   level: 1,
   targetFps: "auto",
   template: "custom",
+  uncustomized: true,
   colorTheme: "classic",
   droneStyle: "oval",
   head: "stick",

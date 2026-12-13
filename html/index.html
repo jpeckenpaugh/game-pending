@@ -25,12 +25,20 @@
         touch-action: none;
         background: #fff;
       }
+
+      /* The INDEX companion floats above the page at the bottom-right, where
+         the touch controls live. While a run is active the canvas moves above
+         it so every control stays tappable; menus hand priority back. */
+      body.game-active canvas {
+        position: relative;
+        z-index: 1000000;
+      }
     </style>
     <link rel="icon" type="image/x-icon" href="favicon.ico">
 </head>
   <body>
     <canvas id="gameCanvas" aria-label="Black and white stick figure side-scroller game"></canvas>
-    <script type="module" src="src/main.js?v=53"></script>
+    <script type="module" src="src/main.js?v=54"></script>
     <script src="https://idx.getops.net/idx.js?v=68" defer></script>
 </body>
 </html>

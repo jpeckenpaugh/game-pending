@@ -30,6 +30,8 @@ Keep new behavior in the closest existing module:
 - Drone-specific behavior: `html/src/drone.js`
 - Customize menu logic: `html/src/customize.js`
 - Input routing: `html/src/input.js`
+- On-screen touch gamepad layout, hit testing, and drawing: `html/src/gamepad.js`
+- INDEX companion overlay touch interop: `html/src/companion.js`
 - Terrain, platforms, ladders, caves, teleports, and coordinate conversion: `html/src/terrain.js`
 - Particles and burst effects: `html/src/effects.js`
 - Enemy targeting helpers: `html/src/targeting.js`

@@ -61,6 +61,7 @@ Avoid asserting that a particular shot hits an enemy or that the player survives
 - Only in showcase mode, after finalizing the demo context, capture title, options, Choose Power, and Original/Emoji/Farm/Robot promotional stills in separate non-recording browser contexts. Use the existing keyboard Customize flow with distinct deterministic mode configurations and starting loadouts; save these separately under `test-artifacts/gallery/`.
 - `./test-runner/run.sh` is fast smoke mode: retain behavioral assertions and diagnostic screenshots, but do not record video, run the long active-gameplay loop, or generate gallery stills. Leave any older showcase artifacts untouched.
 - `./test-runner/run.sh --showcase` runs the same smoke assertions plus the 29–32 second recording and promotional gallery capture.
+- `cd test-runner && npm run test:mobile` emulates a 390×844 phone, drives the virtual gamepad with real touch events, and checks movement, jump, hold-to-fire, pause, touch Customize, and randomized versus saved runs. Playwright browsers must be installed locally (`npx playwright install chromium`).
 - Add a timeout and clean shutdown for the server/browser so failed tests do not leave processes running.
 
 ## Assertions and observability

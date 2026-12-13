@@ -5,6 +5,7 @@ import { buildTerrain, centerCameraOnPlayer } from "./terrain.js";
 import { spawnEnemies } from "./enemies.js";
 import { applyStartingPowerUps, grantPowerUp, powerUpChoiceOptions, primaryPowerLevel, rechargePowerUpsOnLevelComplete, resetPowerUps } from "./powerups.js";
 import { playLevelComplete, playHit } from "./audio.js";
+import { rollRandomCustomization } from "./customize.js";
 
 export function startLevel(nextLevel) {
   game.level = nextLevel;
@@ -58,6 +59,7 @@ export function startLevel(nextLevel) {
 }
 
 export function beginNewGame() {
+  if (customization.uncustomized) rollRandomCustomization();
   resetPowerUps();
   player.ammo = 10;
   applyStartingPowerUps();

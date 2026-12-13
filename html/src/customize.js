@@ -140,7 +140,33 @@ export function openCustomize(returnState = states.TITLE) {
   customization.savedSfxVolume = customization.sfxVolume;
 }
 
+// Keeps fresh runs varied: until the player saves a Customize loadout, every
+// new game rolls a cohesive look and a modest starting bonus package.
+export function rollRandomCustomization(random = Math.random) {
+  const template = pick(["classic", "emojiColor", "aquatic", "farm", "robot"], random);
+  applyTemplate(template);
+  customization.colorTheme = random() < 0.12 ? "classic" : pick(colorThemeTypes.filter((theme) => theme !== "classic"), random);
+  customization.weaponType = pick(["gun", "club", "wand"], random);
+  customization.droneStyle = pick(droneStyleTypes, random);
+  customization.opponentIntelligence = pick(opponentIntelligenceTypes, random);
+  customization.spawningLocations = pick(spawningLocationTypes, random);
+  customization.worldGeneration = pick(worldGenerationTypes, random);
+  customization.startingBootsLevel = randomStartingTier(random);
+  customization.startingSpecs = random() < 0.5 ? 1 : 0;
+  customization.startingRadar = random() < 0.5 ? 1 : 0;
+  customization.startingShieldLevel = randomStartingTier(random);
+  customization.startingDroneLevel = randomStartingTier(random);
+  customization.bigHead = random() < 0.25 ? 1 : 0;
+
+  if (random() < 0.3) {
+    const slot = pick(["circleHead", "triangleHead", "squareHead"], random);
+    customization[slot] = pick(opponentHeadTypes, random);
+    customization.template = "custom";
+  }
+}
+
 export function saveCustomize() {
+  customization.uncustomized = false;
   game.sfxVolume = customization.sfxVolume / 10;
   if (customization.returnState === states.TITLE || customization.returnState === states.PAUSED) {
     startLevel(customization.level);
@@ -503,6 +529,18 @@ function applyTemplate(template) {
   for (const [field, value] of Object.entries(settings)) {
     customization[field] = value;
   }
+}
+
+function pick(options, random) {
+  return options[Math.floor(random() * options.length) % options.length];
+}
+
+function randomStartingTier(random) {
+  const roll = random();
+  if (roll < 0.5) return 0;
+  if (roll < 0.8) return 1;
+  if (roll < 0.95) return 2;
+  return 3;
 }
 
 function selectedTextIsDefault() {

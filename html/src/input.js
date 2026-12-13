@@ -5,8 +5,11 @@ import { beginNewGame, chooseLevelPowerUp, choosePowerChoice, grantAndRefreshPow
 import { shoot } from "./projectiles.js";
 import { cancelCustomize, customizeActionAt, cycleCustomizeOption, handleCustomizeKey, openCustomize, saveCustomize, selectCustomizeField, titleButtonAt } from "./customize.js";
 import { playMenuSelect } from "./audio.js";
+import { detectGamepad, gamepadButtonAt } from "./gamepad.js";
 
 export function setupInput(canvas) {
+  detectGamepad();
+
   window.addEventListener("keydown", (event) => {
     const key = event.key.toLowerCase();
     if (game.state === states.CUSTOMIZE) {
@@ -53,23 +56,31 @@ export function setupInput(canvas) {
   canvas.addEventListener("touchstart", (event) => {
     event.preventDefault();
     for (const touch of event.changedTouches) {
-      touches.set(touch.identifier, touchZone(touch));
+      const zone = touchStartZone(touch.clientX, touch.clientY);
+      touches.set(touch.identifier, zone);
+      if (zone !== "none") activateGamepadButton(zone);
     }
   }, { passive: false });
 
   canvas.addEventListener("touchmove", (event) => {
     event.preventDefault();
+    if (game.state !== states.PLAYING) return;
     for (const touch of event.changedTouches) {
-      touches.set(touch.identifier, touchZone(touch));
+      const zone = gamepadButtonAt(touch.clientX, touch.clientY) || "none";
+      const previous = touches.get(touch.identifier);
+      touches.set(touch.identifier, zone);
+      if (zone !== "none" && zone !== previous) activateGamepadButton(zone);
     }
   }, { passive: false });
 
   canvas.addEventListener("touchend", (event) => {
     event.preventDefault();
-    for (const touch of event.changedTouches) {
-      touches.delete(touch.identifier);
-    }
+    for (const touch of event.changedTouches) touches.delete(touch.identifier);
   }, { passive: false });
+
+  canvas.addEventListener("touchcancel", (event) => {
+    for (const touch of event.changedTouches) touches.delete(touch.identifier);
+  });
 
   canvas.addEventListener("mousedown", (event) => {
     if (handleMenuAction(event.clientX, event.clientY)) return;
@@ -77,18 +88,23 @@ export function setupInput(canvas) {
   });
 }
 
-function touchZone(touch) {
-  const x = touch.clientX;
-  const y = touch.clientY;
-  if (handleMenuAction(x, y)) return "none";
-  if (x < window.innerWidth * 0.45) return "left";
-  if (y < window.innerHeight * 0.48) {
+function touchStartZone(x, y) {
+  if (game.state === states.PLAYING) return gamepadButtonAt(x, y) || "none";
+  handleMenuAction(x, y);
+  return "none";
+}
+
+function activateGamepadButton(id) {
+  if (game.state !== states.PLAYING) return;
+  if (id === "jump") {
     game.jumpRequested = true;
-    return "jump";
+  } else if (id === "dash") {
+    game.dashRequested = true;
+  } else if (id === "shoot") {
+    shoot();
+  } else if (id === "pause") {
+    pauseGame();
   }
-  if (x < window.innerWidth * 0.72) return "duck";
-  shoot();
-  return "shoot";
 }
 
 function handleMenuAction(x, y) {
